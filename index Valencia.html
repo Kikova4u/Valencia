@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Operation Valencia · Spanish Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Lora:ital,wght@0,400;1,400&display=swap" rel="stylesheet"/>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --ink:#0D0A06;--paper:#F7F2E8;--fire:#D4410B;--gold:#E6A817;
+  --sky:#1B5E8C;--sage:#3D6B4F;--border:rgba(255,255,255,0.08);
+  --dim:rgba(255,255,255,0.04);--sub:rgba(255,255,255,0.42);--text:rgba(255,255,255,0.86);
+}
+html{scroll-behavior:smooth;}
+body{background:var(--ink);color:var(--paper);font-family:'Lora',serif;font-size:15px;line-height:1.6;overflow-x:hidden;}
+::-webkit-scrollbar{width:4px;}
+::-webkit-scrollbar-track{background:var(--ink);}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.15);border-radius:99px;}
+/* NAV */
+#topnav{position:sticky;top:0;z-index:100;background:rgba(13,10,6,0.96);backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--border);padding:0 20px;display:flex;align-items:center;
+  justify-content:space-between;height:54px;}
+.nav-logo{font-family:'Syne',sans-serif;font-weight:800;font-size:13px;letter-spacing:3px;color:var(--gold);}
+.nav-meta{display:flex;align-items:center;gap:14px;}
+.nav-streak{font-family:'Syne',sans-serif;font-weight:800;font-size:15px;color:var(--gold);}
+.nav-bar-wrap{width:60px;height:5px;background:rgba(255,255,255,0.1);border-radius:99px;overflow:hidden;}
+.nav-bar-fill{height:100%;background:var(--fire);border-radius:99px;transition:width .4s ease;}
+.nav-week{font-family:'Syne',sans-serif;font-size:11px;color:rgba(255,255,255,0.3);letter-spacing:1px;}
+/* BOTTOM NAV */
+#botnav{position:fixed;bottom:0;left:0;right:0;z-index:100;background:rgba(13,10,6,0.97);
+  backdrop-filter:blur(16px);border-top:1px solid var(--border);display:flex;padding:0 4px;}
+.bnav-btn{flex:1;padding:12px 6px 14px;background:none;border:none;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;gap:3px;
+  color:rgba(255,255,255,0.3);transition:color .2s;position:relative;}
+.bnav-btn.active{color:var(--gold);}
+.bnav-btn.active::before{content:'';position:absolute;top:0;left:20%;right:20%;height:2px;
+  background:var(--fire);border-radius:0 0 2px 2px;}
+.bnav-icon{font-size:18px;transition:transform .2s;}
+.bnav-btn.active .bnav-icon{transform:scale(1.1);}
+.bnav-label{font-family:'Syne',sans-serif;font-weight:700;font-size:10px;letter-spacing:.5px;text-transform:uppercase;}
+/* MAIN */
+#main{max-width:940px;margin:0 auto;padding:28px 18px 90px;}
+.view{display:none;}
+.view.active{display:block;}
+/* TYPOGRAPHY */
+.tag{font-family:'Syne',sans-serif;font-size:11px;letter-spacing:3px;text-transform:uppercase;
+  color:var(--fire);margin-bottom:8px;font-weight:700;display:block;}
+.h1{font-family:'Syne',sans-serif;font-weight:800;font-size:26px;letter-spacing:-.5px;margin-bottom:5px;}
+.sub{font-size:13px;color:var(--sub);line-height:1.65;}
+/* CARDS */
+.card{background:var(--dim);border:1px solid var(--border);border-radius:6px;padding:18px 22px;margin-bottom:4px;}
+.card-title{font-family:'Syne',sans-serif;font-weight:700;font-size:16px;margin-bottom:3px;}
+/* PROGRESS BAR */
+.bar-outer{height:6px;background:rgba(255,255,255,0.08);border-radius:99px;overflow:hidden;margin:8px 0;}
+.bar-inner{height:100%;border-radius:99px;transition:width .4s cubic-bezier(.4,0,.2,1);}
+/* TASK ROW */
+.task-row{display:flex;align-items:center;gap:13px;padding:15px 18px;background:var(--dim);
+  border:1px solid var(--border);border-radius:4px;margin-bottom:3px;cursor:pointer;
+  transition:background .15s;-webkit-tap-highlight-color:transparent;border-left-width:3px;}
+.task-row:hover{background:rgba(255,255,255,0.07);}
+.task-row.done{opacity:.52;}
+.task-row.done .task-label{text-decoration:line-through;}
+.check{width:22px;height:22px;border-radius:50%;border:2px solid rgba(255,255,255,0.22);
+  flex-shrink:0;display:flex;align-items:center;justify-content:center;
+  transition:all .22s cubic-bezier(.34,1.56,.64,1);font-family:'Syne',sans-serif;font-size:11px;font-weight:800;}
+.task-time{font-family:'Syne',sans-serif;font-size:10px;font-weight:700;letter-spacing:1px;
+  text-transform:uppercase;min-width:88px;flex-shrink:0;}
+.task-label{font-family:'Syne',sans-serif;font-size:13px;font-weight:500;color:var(--text);line-height:1.5;}
+/* WEEK PILLS */
+.week-pills{display:flex;gap:3px;flex-wrap:wrap;margin-bottom:22px;}
+.week-pill{padding:9px 13px;min-width:64px;border:1px solid var(--border);background:var(--dim);
+  border-radius:4px;cursor:pointer;transition:all .18s;font-family:'Syne',sans-serif;
+  font-weight:700;font-size:11px;color:var(--sub);position:relative;text-align:center;}
+.week-pill .pill-num{font-size:13px;font-weight:800;margin-bottom:2px;}
+.week-pill .pill-bar{height:3px;background:rgba(255,255,255,.12);border-radius:99px;overflow:hidden;margin:3px 0 2px;}
+.week-pill .pill-fill{height:100%;background:var(--gold);border-radius:99px;}
+.week-pill .pill-count{font-size:9px;opacity:.6;}
+.cur-dot{position:absolute;top:4px;right:5px;width:5px;height:5px;border-radius:50%;background:var(--fire);}
+/* WEEK BANNER */
+.week-banner{border-radius:0 0 6px 6px;background:rgba(255,255,255,0.03);
+  border:1px solid var(--border);border-top-width:3px;padding:20px 22px;
+  margin-bottom:3px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;}
+/* GOAL BOX */
+.goal-box{padding:14px 20px;border-radius:4px;background:rgba(255,255,255,0.03);
+  border:1px solid rgba(255,255,255,0.1);display:flex;gap:12px;align-items:flex-start;margin-top:4px;}
+/* SUCCESS BANNER */
+.success-banner{margin-top:12px;padding:15px 20px;background:rgba(61,107,79,.15);
+  border:1px solid rgba(61,107,79,.4);border-radius:4px;text-align:center;
+  font-family:'Syne',sans-serif;font-weight:800;color:#7BC99A;font-size:14px;}
+/* PHRASE ROW */
+.phrase-row{display:flex;align-items:center;gap:13px;padding:16px 20px;background:var(--dim);
+  border:1px solid var(--border);border-radius:4px;margin-bottom:3px;cursor:pointer;transition:background .15s;}
+.phrase-row:hover{background:rgba(255,255,255,0.07);}
+.phrase-num{width:28px;height:28px;border-radius:4px;border:2px solid rgba(255,255,255,0.15);
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  font-family:'Syne',sans-serif;font-weight:700;font-size:11px;
+  color:rgba(255,255,255,0.3);transition:all .22s;}
+.phrase-es{font-family:'Lora',serif;font-style:italic;font-size:16px;color:var(--gold);margin-bottom:2px;}
+.phrase-en{font-family:'Syne',sans-serif;font-size:11px;color:var(--sub);}
+/* HEATMAP */
+.heatmap{display:grid;grid-template-columns:repeat(14,1fr);gap:3px;margin:10px 0 6px;}
+.heat-cell{aspect-ratio:1;border-radius:2px;cursor:default;transition:transform .12s;}
+.heat-cell:hover{transform:scale(1.3);}
+.heat-legend{display:flex;align-items:center;gap:6px;margin-top:6px;}
+.heat-legend span{font-size:11px;color:rgba(255,255,255,0.3);}
+.heat-sq{width:11px;height:11px;border-radius:2px;}
+/* STAT GRID */
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:3px;margin-bottom:16px;}
+.stat-card{background:var(--dim);border:1px solid var(--border);border-radius:6px;padding:16px 18px;}
+.stat-val{font-family:'Syne',sans-serif;font-weight:800;font-size:32px;line-height:1;margin-bottom:3px;}
+.stat-name{font-family:'Syne',sans-serif;font-weight:700;font-size:12px;color:var(--text);}
+.stat-sub{font-size:11px;color:var(--sub);margin-top:1px;}
+/* DATA TAB */
+.data-action{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;
+  gap:12px;padding:18px 22px;background:var(--dim);border:1px solid var(--border);
+  border-radius:4px;margin-bottom:4px;}
+.btn{font-family:'Syne',sans-serif;font-weight:700;font-size:11px;letter-spacing:1px;
+  text-transform:uppercase;padding:9px 18px;border:none;border-radius:4px;cursor:pointer;transition:opacity .18s;}
+.btn:hover{opacity:.85;}
+.btn-green{background:var(--sage);color:#fff;}
+.btn-blue{background:var(--sky);color:#fff;}
+.btn-red{background:var(--fire);color:#fff;}
+.btn-dim{background:rgba(255,255,255,0.08);color:rgba(255,255,255,0.5);}
+.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:3px;margin-bottom:12px;}
+.info-cell{padding:11px 14px;background:rgba(255,255,255,0.03);border-radius:4px;}
+.info-label{font-family:'Syne',sans-serif;font-size:9px;letter-spacing:1px;text-transform:uppercase;
+  color:rgba(255,255,255,0.3);margin-bottom:3px;}
+.info-val{font-family:'Syne',sans-serif;font-weight:700;font-size:14px;color:var(--gold);}
+.flash-bar{padding:12px 18px;border-radius:4px;margin-bottom:14px;font-family:'Syne',sans-serif;
+  font-weight:700;font-size:13px;display:none;}
+.flash-bar.show{display:block;}
+.flash-bar.ok{background:rgba(61,107,79,.2);border:1px solid rgba(61,107,79,.4);color:#7BC99A;}
+.flash-bar.err{background:rgba(212,65,11,.15);border:1px solid rgba(212,65,11,.35);color:#FF8A60;}
+textarea{width:100%;min-height:76px;background:rgba(255,255,255,0.05);
+  border:1px solid rgba(255,255,255,0.12);border-radius:4px;padding:10px 13px;
+  color:var(--paper);font-family:'Lora',serif;font-size:14px;line-height:1.65;resize:vertical;outline:none;}
+textarea::placeholder{color:rgba(255,255,255,0.25);}
+input[type=date]{padding:9px 13px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.15);
+  border-radius:4px;color:var(--paper);font-family:'Syne',sans-serif;font-size:13px;outline:none;cursor:pointer;}
+#file-import{display:none;}
+.overview-row{margin-bottom:14px;}
+.overview-row-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;}
+.overview-row-name{font-family:'Syne',sans-serif;font-weight:700;font-size:13px;color:var(--sub);}
+.overview-row-name.cw{color:#fff;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+.pdot{width:6px;height:6px;border-radius:50%;background:var(--fire);display:inline-block;
+  animation:pulse 1.5s ease infinite;margin-right:6px;vertical-align:middle;}
+.today-header{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px;margin-bottom:20px;}
+@media(max-width:520px){.task-time{display:none;}}
+</style>
+</head>
+<body>
+
+<nav id="topnav">
+  <div class="nav-logo">🥘 VALENCIA</div>
+  <div class="nav-meta">
+    <span id="nav-streak" class="nav-streak" style="display:none"></span>
+    <div class="nav-bar-wrap"><div class="nav-bar-fill" id="nav-bar" style="width:0%"></div></div>
+    <span class="nav-week" id="nav-week">W1</span>
+  </div>
+</nav>
+
+<main id="main">
+
+  <!-- TODAY -->
+  <div class="view active" id="view-today">
+    <div class="today-header">
+      <div>
+        <span class="tag">Today's Mission</span>
+        <div class="h1" id="today-date">—</div>
+        <div class="sub" id="today-week-info"></div>
+      </div>
+      <div style="text-align:right">
+        <div style="font-family:'Syne',sans-serif;font-weight:800;font-size:44px;line-height:1;color:var(--gold)" id="today-pct">0%</div>
+        <div style="font-family:'Syne',sans-serif;font-size:10px;color:var(--sub);margin-top:2px" id="today-count">0/5 done</div>
+      </div>
+    </div>
+    <div class="bar-outer"><div class="bar-inner" id="today-bar" style="width:0%;background:var(--fire)"></div></div>
+    <div style="height:16px"></div>
+    <div id="daily-tasks"></div>
+    <div class="card" style="margin-top:16px;margin-bottom:16px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <span class="tag" style="margin-bottom:0">📝 What did you learn today?</span>
+        <button class="btn btn-green" id="save-note-btn" onclick="saveNote()">Save</button>
+      </div>
+      <textarea id="note-input" placeholder="Escribe algo en español... or note what you learned today."></textarea>
+    </div>
+    <div class="card" id="today-focus-card" style="border-top-width:3px;border-radius:0 0 6px 6px;background:rgba(255,255,255,0.02)">
+      <span class="tag" id="today-focus-label"></span>
+      <div class="sub" id="today-focus-goal"></div>
+      <div style="font-size:12px;color:rgba(255,255,255,0.22);margin-top:8px">Tap <b style="color:rgba(255,255,255,0.45)">Weeks</b> tab for full milestone list →</div>
+    </div>
+    <div class="success-banner" id="today-success" style="display:none">¡Perfecto! All done for today 🎉 Come back mañana.</div>
+  </div>
+
+  <!-- PROGRESS -->
+  <div class="view" id="view-progress">
+    <span class="tag">Dashboard</span>
+    <div class="h1">Your Progress</div>
+    <div class="sub" style="margin-bottom:20px">Every check mark compounds. Keep going.</div>
+    <div class="stat-grid">
+      <div class="stat-card"><div class="stat-val" style="color:var(--gold)" id="s-streak">0</div><div class="stat-name">Day Streak 🔥</div><div class="stat-sub">consecutive days</div></div>
+      <div class="stat-card"><div class="stat-val" style="color:var(--fire)" id="s-active">0</div><div class="stat-name">Days Active</div><div class="stat-sub">total days practiced</div></div>
+      <div class="stat-card"><div class="stat-val" style="color:var(--sky)" id="s-tasks">0</div><div class="stat-name">Tasks Done</div><div class="stat-sub">daily tasks complete</div></div>
+      <div class="stat-card"><div class="stat-val" style="color:var(--sage)" id="s-phrases">0/15</div><div class="stat-name">Phrases</div><div class="stat-sub">memorised</div></div>
+    </div>
+    <div class="card" style="margin-bottom:16px">
+      <span class="tag">Activity — last 8 weeks</span>
+      <div class="heatmap" id="heatmap"></div>
+      <div class="heat-legend">
+        <span>Less</span>
+        <div class="heat-sq" style="background:rgba(255,255,255,0.06)"></div>
+        <div class="heat-sq" style="background:rgba(212,65,11,0.3)"></div>
+        <div class="heat-sq" style="background:rgba(212,65,11,0.55)"></div>
+        <div class="heat-sq" style="background:rgba(212,65,11,0.8)"></div>
+        <div class="heat-sq" style="background:#D4410B"></div>
+        <span>More</span>
+      </div>
+    </div>
+    <div class="card"><span class="tag">Weekly Milestones</span><div id="weekly-overview"></div></div>
+  </div>
+
+  <!-- WEEKS -->
+  <div class="view" id="view-weeks">
+    <span class="tag">8-Week Roadmap</span>
+    <div class="h1">Weekly Milestones</div>
+    <div class="sub" style="margin-bottom:20px">Tick off once you've achieved them that week — these aren't daily.</div>
+    <div class="week-pills" id="week-pills"></div>
+    <div id="week-detail"></div>
+  </div>
+
+  <!-- PHRASES -->
+  <div class="view" id="view-phrases">
+    <span class="tag">Daily Phrase Practice</span>
+    <div class="h1" id="phrase-day-title">Day 1 — Phrases</div>
+    <div class="sub" style="margin-bottom:10px">Say each one OUT LOUD before checking. Resets every day.</div>
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px">
+      <div class="bar-outer" style="flex:1;height:8px;margin:0"><div class="bar-inner" id="phrase-bar" style="width:0%;background:var(--gold)"></div></div>
+      <span style="font-family:'Syne',sans-serif;font-weight:800;color:var(--gold);font-size:18px" id="phrase-count">0/15</span>
+    </div>
+    <div id="phrase-list"></div>
+    <div class="success-banner" id="phrase-success" style="display:none">🗣️ All 15 phrases practiced today. ¡Perfecto! Come back mañana.</div>
+  </div>
+
+  <!-- DATA -->
+  <div class="view" id="view-data">
+    <span class="tag">Data Management</span>
+    <div class="h1">Import / Export</div>
+    <div class="sub" style="margin-bottom:20px">Your data lives in your browser. Export regularly to back it up.</div>
+    <div class="flash-bar" id="flash-el"></div>
+    <div class="card" style="margin-bottom:16px">
+      <span class="tag">Summary</span>
+      <div class="info-grid" id="data-summary"></div>
+      <div style="font-size:11px;color:rgba(255,255,255,0.22);margin-top:6px" id="data-updated"></div>
+    </div>
+    <div class="data-action">
+      <div><div class="card-title">Export Data</div><p style="font-size:12px;color:var(--sub)">Download full history as JSON file.</p></div>
+      <button class="btn btn-green" onclick="exportData()">⬇ Export JSON</button>
+    </div>
+    <div class="data-action">
+      <div><div class="card-title">Import Data</div><p style="font-size:12px;color:var(--sub)">Restore from a previously exported file.</p></div>
+      <input type="file" id="file-import" accept=".json" onchange="importData(event)"/>
+      <button class="btn btn-blue" onclick="document.getElementById('file-import').click()">⬆ Import JSON</button>
+    </div>
+    <div class="data-action" id="reset-row">
+      <div><div class="card-title" id="reset-title">Reset All Data</div><p style="font-size:12px;color:var(--sub)" id="reset-sub">Wipe everything and start fresh.</p></div>
+      <button class="btn btn-dim" id="reset-btn" onclick="resetData()">✕ Reset</button>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <span class="tag">Start Date</span>
+      <div class="sub" style="margin-bottom:12px">Used to calculate your current week number.</div>
+      <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+        <input type="date" id="start-date-input" onchange="changeStartDate(this.value)"/>
+        <span class="sub" id="start-date-week"></span>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<nav id="botnav">
+  <button class="bnav-btn active" onclick="showView('today',this)"><span class="bnav-icon">📅</span><span class="bnav-label">Today</span></button>
+  <button class="bnav-btn" onclick="showView('progress',this)"><span class="bnav-icon">📊</span><span class="bnav-label">Progress</span></button>
+  <button class="bnav-btn" onclick="showView('weeks',this)"><span class="bnav-icon">🗓️</span><span class="bnav-label">Weeks</span></button>
+  <button class="bnav-btn" onclick="showView('phrases',this)"><span class="bnav-icon">💬</span><span class="bnav-label">Phrases</span></button>
+  <button class="bnav-btn" onclick="showView('data',this)"><span class="bnav-icon">💾</span><span class="bnav-label">Data</span></button>
+</nav>
+
+<script>
+/* ─── DATA ─── */
+const DAILY=[
+  {id:"dm",time:"🌅 Morning",label:"Mirror Talk — narrate your routine in Spanish (10 min)"},
+  {id:"da",time:"🌅 Morning",label:"Anki flashcards — 15 cards"},
+  {id:"di",time:"☀️ Day",    label:"One real Spanish interaction today"},
+  {id:"dt",time:"📺 Evening",label:"Spanish TV / Dreaming Spanish (20–30 min)"},
+  {id:"dj",time:"🌙 Night",  label:"Voice note journal — 90 sec in Spanish"},
+];
+const TCOL={"🌅 Morning":"#E6A817","☀️ Day":"#D4410B","📺 Evening":"#1B5E8C","🌙 Night":"#7B5EA7"};
+const WKS=[
+  {w:1,ph:"Sofrito",  sb:"Build the base",   c:"#E6A817",g:"Survive a 'Buenos días' without freezing.",tasks:[
+    {id:"w1a",l:"Change phone language to Spanish"},
+    {id:"w1b",l:"Download Anki + import Spanish Top 500 deck"},
+    {id:"w1c",l:"Write 20 sticky notes around your home"},
+    {id:"w1d",l:"Sign up to Tandem / HelloTalk + message 5 people"},
+    {id:"w1e",l:"Watch Dreaming Spanish — 5 Super Beginner videos"},
+    {id:"w1f",l:"Know 50 words by end of week"},
+  ]},
+  {w:2,ph:"Sabor",    sb:"Find the flavour", c:"#C97D0A",g:"Order without switching to English.",tasks:[
+    {id:"w2a",l:"Order something in Spanish (coffee, food, anything)"},
+    {id:"w2b",l:"Watch 3 Peppa Pig episodes in Spanish"},
+    {id:"w2c",l:"Print lyrics to 3 Spanish songs and decode them"},
+    {id:"w2d",l:"Learn 5 more survival phrases"},
+    {id:"w2e",l:"Complete Extra en Español — first 2 episodes"},
+  ]},
+  {w:3,ph:"Calor",    sb:"Add heat",         c:"#D4410B",g:"Introduce yourself fully in Spanish.",tasks:[
+    {id:"w3a",l:"Learn 10 core verbs fully conjugated (present tense)"},
+    {id:"w3b",l:"Complete your first Tandem exchange call"},
+    {id:"w3c",l:"Introduce yourself fully in Spanish"},
+    {id:"w3d",l:"Watch Extra en Español episodes 3–6"},
+    {id:"w3e",l:"Write 10 sentences about your life in Spanish"},
+  ]},
+  {w:4,ph:"Ebullición",sb:"Reach boiling point",c:"#B83A0A",g:"200 words. Phase 1 complete.",tasks:[
+    {id:"w4a",l:"Taxi Driver Method — 15 min full conversation with yourself"},
+    {id:"w4b",l:"Watch Élite Ep 1 with Spanish subtitles"},
+    {id:"w4c",l:"Complete 2 Tandem calls this week"},
+    {id:"w4d",l:"Decode one full song lyric word by word"},
+    {id:"w4e",l:"Know 200 words total — Phase 1 complete!"},
+  ]},
+  {w:5,ph:"Arroz",    sb:"Add substance",    c:"#1B5E8C",g:"Describe your full day in past tense.",tasks:[
+    {id:"w5a",l:"Learn pretérito indefinido for your 10 core verbs"},
+    {id:"w5b",l:"Describe yesterday entirely in Spanish"},
+    {id:"w5c",l:"Tandem calls 2× per week — partner replies in Spanish only"},
+    {id:"w5d",l:"Watch Élite Ep 2–3 with Spanish subtitles"},
+    {id:"w5e",l:"Start Notes in Spanish podcast (1 episode)"},
+  ]},
+  {w:6,ph:"Fuego",    sb:"Full heat",        c:"#154E76",g:"Express opinion on any topic without stopping.",tasks:[
+    {id:"w6a",l:"Learn: creo que, me parece, en mi opinión"},
+    {id:"w6b",l:"Watch Élite — Spanish subtitles ONLY, no English"},
+    {id:"w6c",l:"Narrate a 20-min walk in Spanish out loud"},
+    {id:"w6d",l:"Give your opinion on 3 topics in your Tandem call"},
+    {id:"w6e",l:"Record a voice note about something you watched"},
+  ]},
+  {w:7,ph:"Vapor",    sb:"Almost there",     c:"#3D6B4F",g:"Describe your Valencia plans fully.",tasks:[
+    {id:"w7a",l:"Learn Valencia vocab: piso, mercado, metro, ayuntamiento…"},
+    {id:"w7b",l:"Watch La Casa de Papel Ep 1 — Spanish subs"},
+    {id:"w7c",l:"First No-English morning (no English until midday)"},
+    {id:"w7d",l:"Notes in Spanish podcast — 2 episodes this week"},
+    {id:"w7e",l:"Script your first week in Valencia out loud"},
+  ]},
+  {w:8,ph:"¡Punto!",  sb:"Ready to land",    c:"#2D5240",g:"Hold a 5-min real conversation. Valencia awaits.",tasks:[
+    {id:"w8a",l:"Full arrival simulation — apartment, groceries, neighbour"},
+    {id:"w8b",l:"Watch any episode with ZERO subtitles"},
+    {id:"w8c",l:"Hold a 5-minute conversation on any topic"},
+    {id:"w8d",l:"Full Anki review — all 8 weeks vocabulary"},
+    {id:"w8e",l:"Play back your Week 1 voice note. Hear the difference 🎉"},
+  ]},
+];
+const PHS=[
+  {id:"p1", es:"Buenos días / Buenas tardes",             en:"Good morning / Good afternoon"},
+  {id:"p2", es:"Me llamo [name] y soy de [country]",      en:"My name is… and I'm from…"},
+  {id:"p3", es:"Estoy aprendiendo español",               en:"I'm learning Spanish"},
+  {id:"p4", es:"¿Puedes hablar más despacio, por favor?", en:"Can you speak more slowly?"},
+  {id:"p5", es:"No lo entiendo. ¿Puedes repetir?",        en:"I don't understand. Repeat?"},
+  {id:"p6", es:"¿Me pone un café con leche, por favor?",  en:"Can I get a coffee with milk?"},
+  {id:"p7", es:"¿Cuánto cuesta esto?",                    en:"How much does this cost?"},
+  {id:"p8", es:"¿Dónde está…?",                          en:"Where is…?"},
+  {id:"p9", es:"¿Puedes ayudarme, por favor?",            en:"Can you help me, please?"},
+  {id:"p10",es:"¡Qué guay! / ¡Qué rico!",                en:"How cool! / How delicious!"},
+  {id:"p11",es:"¿Cómo se dice [word] en español?",        en:"How do you say [word] in Spanish?"},
+  {id:"p12",es:"Tengo hambre. ¿Qué recomiendas?",         en:"I'm hungry. What do you recommend?"},
+  {id:"p13",es:"Busco un piso / apartamento",             en:"I'm looking for a flat / apartment"},
+  {id:"p14",es:"Me gusta mucho Valencia",                 en:"I really like Valencia"},
+  {id:"p15",es:"Hasta luego. ¡Que tenga un buen día!",    en:"See you later. Have a great day!"},
+];
+
+/* ─── STORAGE ─── */
+const KEY="valencia_v2";
+let D=load();
+let activeW=null;
+let confirmReset=false;
+
+function todayStr(){return new Date().toISOString().slice(0,10);}
+function defData(){return{version:"2.0",startDate:todayStr(),daily:{},weekly:{},phrases:{},meta:{createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()}};}
+function load(){try{const r=localStorage.getItem(KEY);return r?JSON.parse(r):defData();}catch{return defData();}}
+function save(){D.meta.updatedAt=new Date().toISOString();try{localStorage.setItem(KEY,JSON.stringify(D));}catch{}}
+
+/* ─── HELPERS ─── */
+function curWeek(){const d=Math.floor((new Date(todayStr())-new Date(D.startDate))/(864e5));return Math.min(8,Math.max(1,Math.floor(d/7)+1));}
+function streak(){
+  let s=0;
+  for(let i=0;i<365;i++){
+    const d=new Date();d.setDate(d.getDate()-i);
+    const k=d.toISOString().slice(0,10);
+    if(DAILY.filter(t=>(D.daily[k]||{})[t.id]).length<3)break;
+    s++;
+  }
+  return s;
+}
+function totalDaily(){return Object.values(D.daily).reduce((a,day)=>a+(typeof day==="object"?DAILY.filter(t=>day[t.id]).length:0),0);}
+function heatC(n){return["rgba(255,255,255,0.06)","rgba(212,65,11,0.3)","rgba(212,65,11,0.55)","rgba(212,65,11,0.8)","#D4410B"][Math.min(n,4)];}
+function el(id){return document.getElementById(id);}
+function makeEl(tag,cls,html){const e=document.createElement(tag);if(cls)e.className=cls;if(html)e.innerHTML=html;return e;}
+
+/* ─── NAV ─── */
+function showView(id,btn){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.querySelectorAll('.bnav-btn').forEach(b=>b.classList.remove('active'));
+  el('view-'+id).classList.add('active');
+  if(btn)btn.classList.add('active');
+  const renders={today:renderToday,progress:renderProgress,weeks:renderWeeks,phrases:renderPhrases,data:renderData};
+  renders[id]&&renders[id]();
+  window.scrollTo(0,0);
+}
+
+/* ─── TODAY ─── */
+function renderToday(){
+  const t=todayStr(),td=D.daily[t]||{},wn=curWeek(),wk=WKS[wn-1];
+  const done=DAILY.filter(x=>td[x.id]).length,pct=Math.round(done/DAILY.length*100);
+  const dayNum=Math.floor((new Date(t)-new Date(D.startDate))/864e5)+1;
+  el('today-date').textContent='Day '+dayNum;
+  el('today-week-info').textContent=`Week ${wn} · ${wk.ph} — ${wk.sb}`;
+  el('today-pct').textContent=pct+'%';
+  el('today-pct').style.color=pct===100?'#7BC99A':'var(--gold)';
+  el('today-count').textContent=`${done}/${DAILY.length} done`;
+  const bar=el('today-bar');bar.style.width=pct+'%';bar.style.background=pct===100?'#3D6B4F':'var(--fire)';
+  el('today-focus-label').textContent=`Week ${wn} Focus — ${wk.ph}`;
+  el('today-focus-label').style.color=wk.c;
+  el('today-focus-goal').textContent='🎯 '+wk.g;
+  el('today-focus-card').style.borderTopColor=wk.c;
+  const c=el('daily-tasks');c.innerHTML='';
+  DAILY.forEach(task=>{
+    const chk=!!td[task.id],col=TCOL[task.time]||'#E6A817';
+    const row=makeEl('div','task-row'+(chk?' done':''));
+    row.style.borderLeftColor=chk?'rgba(255,255,255,0.04)':col;
+    row.innerHTML=`<div class="check" style="${chk?`background:${col};border-color:${col};color:#fff`:`border-color:rgba(255,255,255,0.22)`}">${chk?'✓':''}</div><span class="task-time" style="color:${chk?'rgba(255,255,255,0.2)':col}">${task.time}</span><span class="task-label">${task.label}</span>`;
+    row.onclick=()=>{if(!D.daily[t])D.daily[t]={};D.daily[t][task.id]=!D.daily[t][task.id];save();renderToday();updateNav();};
+    c.appendChild(row);
+  });
+  el('note-input').value=td.note||'';
+  el('today-success').style.display=pct===100?'block':'none';
+  updateNav();
+}
+
+function saveNote(){
+  const t=todayStr();if(!D.daily[t])D.daily[t]={};
+  D.daily[t].note=el('note-input').value;save();
+  const btn=el('save-note-btn');btn.textContent='Saved ✓';btn.style.background='#2D5240';
+  setTimeout(()=>{btn.textContent='Save';btn.style.background='var(--sage)';},2000);
+}
+
+/* ─── PROGRESS ─── */
+function renderProgress(){
+  const st=streak(),wn=curWeek();
+  el('s-streak').textContent=st;
+  el('s-active').textContent=Object.keys(D.daily).length;
+  el('s-tasks').textContent=totalDaily();
+  const todayPh=PHS.filter(p=>(D.daily[todayStr()]||{})['ph_'+p.id]).length;el('s-phrases').textContent=todayPh+'/15 today';
+  const hm=el('heatmap');hm.innerHTML='';
+  for(let i=55;i>=0;i--){
+    const d=new Date();d.setDate(d.getDate()-i);
+    const k=d.toISOString().slice(0,10);
+    const cnt=DAILY.filter(x=>(D.daily[k]||{})[x.id]).length;
+    const cell=makeEl('div','heat-cell');cell.style.background=heatC(cnt);cell.title=`${k}: ${cnt}/5`;
+    hm.appendChild(cell);
+  }
+  const ov=el('weekly-overview');ov.innerHTML='';
+  WKS.forEach(w=>{
+    const done=w.tasks.filter(x=>(D.weekly||{})[x.id]).length,pct=Math.round(done/w.tasks.length*100),isc=w.w===wn;
+    const div=makeEl('div','overview-row');
+    div.innerHTML=`<div class="overview-row-head"><div class="overview-row-name${isc?' cw':''}">${isc?'<span class="pdot"></span>':''}W${w.w} — ${w.ph}</div><span style="font-family:'Syne',sans-serif;font-size:12px;font-weight:700;color:${pct===100?'#7BC99A':w.c}">${done}/${w.tasks.length}</span></div><div class="bar-outer" style="height:5px;margin:0"><div class="bar-inner" style="width:${pct}%;background:${pct===100?'#3D6B4F':w.c}"></div></div>`;
+    ov.appendChild(div);
+  });
+}
+
+/* ─── WEEKS ─── */
+function renderWeeks(){if(!activeW)activeW=curWeek();buildPills();buildDetail();}
+
+function buildPills(){
+  const wn=curWeek(),pc=el('week-pills');pc.innerHTML='';
+  WKS.forEach(w=>{
+    const done=w.tasks.filter(x=>(D.weekly||{})[x.id]).length,pct=Math.round(done/w.tasks.length*100);
+    const isA=activeW===w.w,isD=pct===100,isCur=w.w===wn;
+    const pill=makeEl('div','week-pill');
+    pill.style.cssText=`border-color:${isA?w.c:isD?'rgba(61,107,79,.5)':'rgba(255,255,255,.08)'};background:${isA?w.c:isD?'rgba(61,107,79,.12)':'rgba(255,255,255,.04)'};color:${isA?'#fff':isD?'#7BC99A':'rgba(255,255,255,.5)'}`;
+    pill.innerHTML=`${isCur?'<span class="cur-dot"></span>':''}<div class="pill-num">W${w.w}</div><div class="pill-bar"><div class="pill-fill" style="width:${pct}%;background:${isA?'rgba(255,255,255,.5)':'#E6A817'}"></div></div><div class="pill-count">${done}/${w.tasks.length}</div>`;
+    pill.onclick=()=>{activeW=w.w;buildPills();buildDetail();};
+    pc.appendChild(pill);
+  });
+}
+
+function buildDetail(){
+  const w=WKS[activeW-1],done=w.tasks.filter(x=>(D.weekly||{})[x.id]).length,pct=Math.round(done/w.tasks.length*100);
+  const det=el('week-detail');det.innerHTML='';
+  const ban=makeEl('div','week-banner');ban.style.borderTopColor=w.c;
+  ban.innerHTML=`<div><span style="font-family:'Syne',sans-serif;font-size:11px;letter-spacing:3px;text-transform:uppercase;color:${w.c};font-weight:700;display:block;margin-bottom:4px">Week ${w.w} · ${w.ph}</span><div style="font-family:'Syne',sans-serif;font-weight:800;font-size:20px">${w.sb}</div></div><div style="text-align:right"><div style="font-family:'Syne',sans-serif;font-weight:800;font-size:34px;color:${pct===100?'#7BC99A':w.c};line-height:1">${pct}%</div><div style="font-family:'Syne',sans-serif;font-size:10px;color:var(--sub)">${done}/${w.tasks.length}</div></div>`;
+  det.appendChild(ban);
+  const bw=makeEl('div','bar-outer');bw.style.cssText='height:6px;margin-bottom:3px';
+  bw.innerHTML=`<div class="bar-inner" style="width:${pct}%;background:${pct===100?'#3D6B4F':w.c}"></div>`;
+  det.appendChild(bw);
+  w.tasks.forEach(task=>{
+    const chk=!!(D.weekly||{})[task.id];
+    const row=makeEl('div','task-row'+(chk?' done':''));
+    row.style.borderLeftColor=chk?'rgba(255,255,255,0.04)':w.c;
+    row.innerHTML=`<div class="check" style="${chk?`background:${w.c};border-color:${w.c};color:#fff`:'border-color:rgba(255,255,255,0.22)'}">${chk?'✓':''}</div><span class="task-label">${task.l}</span>`;
+    row.onclick=()=>{if(!D.weekly)D.weekly={};D.weekly[task.id]=!D.weekly[task.id];save();buildPills();buildDetail();};
+    det.appendChild(row);
+  });
+  const gb=makeEl('div','goal-box');gb.style.borderColor=w.c+'44';
+  gb.innerHTML=`<span style="font-size:16px;flex-shrink:0">🎯</span><div><div style="font-family:'Syne',sans-serif;font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:${w.c};margin-bottom:4px">Week ${w.w} Goal</div><div style="font-family:'Syne',sans-serif;font-size:13px;color:var(--sub);line-height:1.6">${w.g}</div></div>`;
+  det.appendChild(gb);
+  if(pct===100){const sb=makeEl('div','success-banner');sb.textContent=`¡Semana ${w.w} completa! 🎉${activeW<8?' Move to Week '+(activeW+1)+'.':' ¡Estás listo para Valencia!'}`;det.appendChild(sb);}
+}
+
+/* ─── PHRASES ─── */
+function renderPhrases(){
+  const t=todayStr(),td=D.daily[t]||{};
+  const dayNum=Math.floor((new Date(t)-new Date(D.startDate))/864e5)+1;
+  el('phrase-day-title').textContent='Day '+dayNum+' — Phrases';
+  const done=PHS.filter(p=>td['ph_'+p.id]).length,pct=Math.round(done/PHS.length*100);
+  el('phrase-bar').style.width=pct+'%';
+  el('phrase-count').textContent=`${done}/${PHS.length}`;
+  const list=el('phrase-list');list.innerHTML='';
+  PHS.forEach((ph,i)=>{
+    const chk=!!td['ph_'+ph.id];
+    const row=makeEl('div','phrase-row'+(chk?' done':''));
+    row.innerHTML=`<div class="phrase-num" style="${chk?'background:var(--gold);border-color:var(--gold);color:var(--ink)':''}">${chk?'✓':i+1}</div><div><div class="phrase-es" style="${chk?'opacity:.3;text-decoration:line-through':''}">${ph.es}</div><div class="phrase-en" style="${chk?'opacity:.3;text-decoration:line-through':''}">${ph.en}</div></div>`;
+    row.onclick=()=>{
+      if(!D.daily[t])D.daily[t]={};
+      D.daily[t]['ph_'+ph.id]=!D.daily[t]['ph_'+ph.id];
+      save();renderPhrases();
+    };
+    list.appendChild(row);
+  });
+  el('phrase-success').style.display=done===PHS.length?'block':'none';
+}
+
+/* ─── DATA TAB ─── */
+function renderData(){
+  const wa=WEEKS_TOTAL=WKS.reduce((a,w)=>a+w.tasks.length,0);
+  const wd=Object.values(D.weekly||{}).filter(Boolean).length;
+  const pd=Object.values(D.phrases||{}).filter(Boolean).length;
+  el('data-summary').innerHTML=[
+    ['Start Date',D.startDate],['Days Active',Object.keys(D.daily).length+' days'],
+    ['Daily Tasks Done',totalDaily()+' done'],['Weekly Milestones',wd+' / '+wa],
+    ['Phrases Memorised',pd+' / 15'],['Total Actions',(totalDaily()+wd+pd)+' logged'],
+  ].map(([k,v])=>`<div class="info-cell"><div class="info-label">${k}</div><div class="info-val">${v}</div></div>`).join('');
+  el('data-updated').textContent=D.meta?.updatedAt?'Last updated: '+new Date(D.meta.updatedAt).toLocaleString():'';
+  el('start-date-input').value=D.startDate;
+  el('start-date-week').textContent=`Currently Week ${curWeek()} of 8`;
+}
+
+function changeStartDate(v){D.startDate=v;save();el('start-date-week').textContent=`Currently Week ${curWeek()} of 8`;flash('✓ Start date updated!','ok');}
+
+function exportData(){
+  const blob=new Blob([JSON.stringify(D,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download=`valencia-tracker-${todayStr()}.json`;
+  document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(url);
+  flash('✓ Data exported!','ok');
+}
+
+function importData(e){
+  const file=e.target.files[0];if(!file)return;
+  const r=new FileReader();
+  r.onload=ev=>{
+    try{const p=JSON.parse(ev.target.result);if(!p.daily||!p.startDate)throw 0;D=p;save();renderData();flash('✓ Data imported!','ok');}
+    catch{flash('✗ Invalid file.','err');}
+  };
+  r.readAsText(file);e.target.value='';
+}
+
+function resetData(){
+  if(!confirmReset){
+    confirmReset=true;
+    el('reset-title').textContent='Are you sure? Cannot be undone.';
+    el('reset-sub').textContent='Click again to confirm.';
+    el('reset-btn').className='btn btn-red';el('reset-btn').textContent='⚠ Confirm';
+    setTimeout(()=>{confirmReset=false;el('reset-title').textContent='Reset All Data';el('reset-sub').textContent='Wipe everything and start fresh.';el('reset-btn').className='btn btn-dim';el('reset-btn').textContent='✕ Reset';},5000);
+    return;
+  }
+  D=defData();save();confirmReset=false;renderData();flash('Reset done. Fresh start! 🚀','ok');
+}
+
+function flash(msg,type){
+  const e=el('flash-el');e.textContent=msg;e.className='flash-bar show '+type;
+  setTimeout(()=>e.classList.remove('show'),3000);
+}
+
+/* ─── TOP NAV ─── */
+function updateNav(){
+  const td=D.daily[todayStr()]||{},done=DAILY.filter(x=>td[x.id]).length;
+  el('nav-bar').style.width=Math.round(done/DAILY.length*100)+'%';
+  el('nav-week').textContent='W'+curWeek();
+  const s=streak(),se=el('nav-streak');
+  se.style.display=s>0?'inline':'none';if(s>0)se.textContent='🔥'+s;
+}
+
+/* ─── INIT ─── */
+renderToday();
+</script>
+</body>
+</html>
